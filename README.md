@@ -49,9 +49,9 @@ Chaque bonne réponse rapporte **2 points**, pour un score final sur **10 points
 | Membre | Tour 1 (Fondations & Interfaces) | Tour 2 (Logique, Temps & Validation) |
 | :--- | :--- | :--- |
 | **Zakariae** | Initialisation projet Android/Git, listes des 5 drapeaux, barème temps (`tempsPourDifficulte`) | Vérification des réponses, calcul du score (`+2` / `0`), blocage des choix et `AlertDialog` de correction (`Next Question` / `See Results`) |
-| **Safouan** | En-tête permanent (`🌍 Guess the Country`), `Switch 🌙 Dark Mode`, palette de 7 couleurs dynamiques | Fonction locale `redemarrerPartie()`, bouton `Restart Quiz`, `AlertDialog` final `🏆 Quiz Results` (`Play Again` / `New Profile`) |
+| **Safouane** | En-tête permanent (`🌍 Guess the Country`), `Switch 🌙 Dark Mode`, palette de 7 couleurs dynamiques | Fonction locale `redemarrerPartie()`, bouton `Restart Quiz`, `AlertDialog` final `🏆 Quiz Results` (`Play Again` / `New Profile`) |
 | **Doha** | Écran de démarrage (`TextField` Player Name, validation `trim().isEmpty()`, `OptionDifficulte`, 3 `Checkbox` exclusives) | Compte à rebours temps réel (`LaunchedEffect`, `delay(1000L)`), arrêt à la réponse et gestion `⏱️ Time's Up!` |
-| **Reda** | Écran du quiz (`Question / Score`, carte drapeau Unicode, composant `BoutonReponse`, boucle `for` des 3 choix) | Validation des 12 tests officiels (`Q01–S06`), relecture `@Preview` et mise à jour de `README.md` |
+| **Mohamed Reda** | Écran du quiz (`Question / Score`, carte drapeau Unicode, composant `BoutonReponse`, boucle `for` des 3 choix) | Validation des 12 tests officiels (`Q01–S06`), relecture `@Preview` et mise à jour de `README.md` |
 
 ## ✅ Cahier de tests officiels (`Q01–Q06` & `S01–S06`)
 
