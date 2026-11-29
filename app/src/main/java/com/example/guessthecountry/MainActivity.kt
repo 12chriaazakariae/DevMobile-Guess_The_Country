@@ -7,13 +7,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +69,12 @@ class MainActivity : ComponentActivity() {
 fun GuessTheCountryApp() {
     val darkMode = remember { mutableStateOf(false) }
 
+    // Étape 3 (Doha) : états de l'écran de démarrage
+    val nomJoueur = remember { mutableStateOf("") }
+    val messageErreur = remember { mutableStateOf("") }
+    val difficulte = remember { mutableStateOf("Medium") }
+    val partieDemarree = remember { mutableStateOf(false) }
+
     val couleurFond = if (darkMode.value) Color(0xFF121815) else Color(0xFFF5F6F2)
     val couleurCarte = if (darkMode.value) Color(0xFF1E2924) else Color(0xFFE5ECE8)
     val couleurTexte = if (darkMode.value) Color(0xFFECF3EE) else Color(0xFF1B2420)
@@ -99,7 +113,137 @@ fun GuessTheCountryApp() {
                 )
             )
         }
-        // [Emplacement pour l'Étape 3 de Doha]
+
+        // Étape 3 (Doha) : écran de démarrage
+        if (!partieDemarree.value) {
+            Text(
+                text = "Choose a level and name the country from its flag. Each correct answer gives 2 points.",
+                fontSize = 15.sp,
+                color = couleurTexteSecondaire
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Champ du nom du joueur
+            TextField(
+                value = nomJoueur.value,
+                onValueChange = {
+                    nomJoueur.value = it
+                    messageErreur.value = ""
+                },
+                label = { Text("Player Name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // Message d'erreur affiché en rouge si le nom est vide
+            if (messageErreur.value.isNotEmpty()) {
+                Text(
+                    text = messageErreur.value,
+                    color = Color.Red,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(
+                text = "Difficulty",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = couleurTexte
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // 3 Checkbox exclusives : une seule variable "difficulte" pour les 3 niveaux
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(couleurCarte, RoundedCornerShape(16.dp))
+                    .padding(vertical = 8.dp)
+            ) {
+                OptionDifficulte(
+                    texte = "Easy",
+                    selectionne = difficulte.value == "Easy",
+                    couleurTexte = couleurTexte,
+                    couleurAccent = couleurAccent,
+                    modifier = Modifier.weight(1f),
+                    action = { difficulte.value = "Easy" }
+                )
+                OptionDifficulte(
+                    texte = "Medium",
+                    selectionne = difficulte.value == "Medium",
+                    couleurTexte = couleurTexte,
+                    couleurAccent = couleurAccent,
+                    modifier = Modifier.weight(1f),
+                    action = { difficulte.value = "Medium" }
+                )
+                OptionDifficulte(
+                    texte = "Hard",
+                    selectionne = difficulte.value == "Hard",
+                    couleurTexte = couleurTexte,
+                    couleurAccent = couleurAccent,
+                    modifier = Modifier.weight(1f),
+                    action = { difficulte.value = "Hard" }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Bouton Start Quiz avec validation du nom (trim pour refuser "   ")
+            Button(
+                onClick = {
+                    if (nomJoueur.value.trim().isEmpty()) {
+                        messageErreur.value = "Enter your name."
+                    } else {
+                        partieDemarree.value = true
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = couleurBouton,
+                    contentColor = couleurTexteBouton
+                )
+            ) {
+                Text(text = "Start Quiz", fontSize = 16.sp)
+            }
+        } else {
+            // Provisoire : sera remplacé par l'écran du quiz (Étape 4 de Reda)
+            Text(
+                text = "Quiz démarré pour ${nomJoueur.value.trim()} ! (Difficulty: ${difficulte.value})",
+                fontSize = 16.sp,
+                color = couleurTexte
+            )
+        }
+    }
+}
+
+// Étape 3 (Doha) : composant réutilisable pour une option de difficulté
+@Composable
+fun OptionDifficulte(
+    texte: String,
+    selectionne: Boolean,
+    couleurTexte: Color,
+    couleurAccent: Color,
+    modifier: Modifier = Modifier,
+    action: () -> Unit
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Checkbox(
+            checked = selectionne,
+            onCheckedChange = { action() },
+            colors = CheckboxDefaults.colors(
+                checkedColor = couleurAccent,
+                uncheckedColor = couleurTexte
+            )
+        )
+        Text(text = texte, fontSize = 14.sp, color = couleurTexte)
     }
 }
 
