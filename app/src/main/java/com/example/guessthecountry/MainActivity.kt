@@ -75,6 +75,12 @@ fun GuessTheCountryApp() {
     val difficulte = remember { mutableStateOf("Medium") }
     val partieDemarree = remember { mutableStateOf(false) }
 
+    // Étape 4 (Reda) : états du quiz
+    val indexQuestion = remember { mutableStateOf(0) }
+    val score = remember { mutableStateOf(0) }
+    val tempsRestant = remember { mutableStateOf(tempsPourDifficulte("Medium")) }
+    val questionTerminee = remember { mutableStateOf(false) }
+
     val couleurFond = if (darkMode.value) Color(0xFF121815) else Color(0xFFF5F6F2)
     val couleurCarte = if (darkMode.value) Color(0xFF1E2924) else Color(0xFFE5ECE8)
     val couleurTexte = if (darkMode.value) Color(0xFFECF3EE) else Color(0xFF1B2420)
@@ -198,6 +204,10 @@ fun GuessTheCountryApp() {
                     if (nomJoueur.value.trim().isEmpty()) {
                         messageErreur.value = "Enter your name."
                     } else {
+                        indexQuestion.value = 0
+                        score.value = 0
+                        tempsRestant.value = tempsPourDifficulte(difficulte.value)
+                        questionTerminee.value = false
                         partieDemarree.value = true
                     }
                 },
@@ -211,12 +221,70 @@ fun GuessTheCountryApp() {
                 Text(text = "Start Quiz", fontSize = 16.sp)
             }
         } else {
-            // Provisoire : sera remplacé par l'écran du quiz (Étape 4 de Reda)
+            // Étape 4 (Reda) : écran du quiz
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Question ${indexQuestion.value + 1} / ${drapeaux.size}",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = couleurTexte
+                )
+                Text(
+                    text = "Score: ${score.value} / 10",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = couleurAccent
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             Text(
-                text = "Quiz démarré pour ${nomJoueur.value.trim()} ! (Difficulty: ${difficulte.value})",
-                fontSize = 16.sp,
-                color = couleurTexte
+                text = "⏱️ Time left: ${tempsRestant.value} s",
+                fontSize = 15.sp,
+                color = couleurTexteSecondaire
             )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Carte d'affichage du drapeau
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(couleurCarte, RoundedCornerShape(16.dp))
+                    .padding(vertical = 24.dp, horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Which country is this?",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = couleurTexte
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = drapeaux[indexQuestion.value],
+                    fontSize = 68.sp
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Les 3 choix de pays (action provisoire vide pour l'Étape 5 de Zakariae)
+            for (pays in choixPays[indexQuestion.value]) {
+                BoutonReponse(
+                    texte = pays,
+                    actif = !questionTerminee.value,
+                    couleurFond = couleurBouton,
+                    couleurTexte = couleurTexteBouton,
+                    action = {}
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+            }
         }
     }
 }
@@ -244,6 +312,33 @@ fun OptionDifficulte(
             )
         )
         Text(text = texte, fontSize = 14.sp, color = couleurTexte)
+    }
+}
+
+// [14] Étape 4 (Reda) : composant réutilisable pour un bouton de réponse
+@Composable
+fun BoutonReponse(
+    texte: String,
+    actif: Boolean,
+    couleurFond: Color,
+    couleurTexte: Color,
+    action: () -> Unit
+) {
+    Button(
+        onClick = action,
+        enabled = actif,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = couleurFond,
+            contentColor = couleurTexte
+        )
+    ) {
+        Text(
+            text = texte,
+            fontSize = 16.sp,
+            modifier = Modifier.padding(vertical = 4.dp)
+        )
     }
 }
 
