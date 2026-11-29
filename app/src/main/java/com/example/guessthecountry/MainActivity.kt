@@ -500,12 +500,9 @@ fun BoutonReponse(
     }
 }
 
+// [15] Aperçu de l'application dans Android Studio
 @Preview(showBackground = true)
 @Composable
 fun ApercuApplication() {
     GuessTheCountryApp()
-    val afficherCorrection = remember { mutableStateOf(false) }
-    val titreCorrection = remember { mutableStateOf("") }
-    val pointsGagnes = remember { mutableStateOf(0) }
-    val afficherResultat = remember { mutableStateOf(false) }
 }
