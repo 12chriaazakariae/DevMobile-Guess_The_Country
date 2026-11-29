@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,8 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
+import kotlinx.coroutines.delay
 
 // Les 3 listes de données | Les drapeaux , les choix des payes , et les bonnes reponses
 val drapeaux = listOf("🇲🇦", "🇯🇵", "🇧🇷", "🇨🇦", "🇨🇭")
@@ -113,6 +113,28 @@ fun GuessTheCountryApp() {
         afficherCorrection.value = false
         afficherResultat.value = false
         compteurRelance.value += 1
+    }
+
+    // [8] Étape 7 (Doha) : compte à rebours en temps réel
+    // Le chrono redémarre quand une de ces 4 clés change.
+    // darkMode n'est pas une clé : changer de thème ne coupe pas le chrono (Q04).
+    LaunchedEffect(
+        partieDemarree.value,
+        indexQuestion.value,
+        questionTerminee.value,
+        compteurRelance.value
+    ) {
+        if (partieDemarree.value && !questionTerminee.value) {
+            while (tempsRestant.value > 0) {
+                delay(1000L)
+                tempsRestant.value -= 1
+            }
+            // Temps écoulé : choix bloqués, 0 point, dialogue "Time's Up!" (Q05)
+            questionTerminee.value = true
+            pointsGagnes.value = 0
+            titreCorrection.value = "⏱️ Time's Up!"
+            afficherCorrection.value = true
+        }
     }
 
     Column(
