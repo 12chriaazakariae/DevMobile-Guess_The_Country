@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -21,6 +22,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 
 // Les 3 listes de données | Les drapeaux , les choix des payes , et les bonnes reponses
 val drapeaux = listOf("🇲🇦", "🇯🇵", "🇧🇷", "🇨🇦", "🇨🇭")
@@ -69,17 +73,27 @@ class MainActivity : ComponentActivity() {
 fun GuessTheCountryApp() {
     val darkMode = remember { mutableStateOf(false) }
 
-    // Étape 3 (Doha) : états de l'écran de démarrage
+    //etats de l'écran de démarrage
     val nomJoueur = remember { mutableStateOf("") }
     val messageErreur = remember { mutableStateOf("") }
     val difficulte = remember { mutableStateOf("Medium") }
     val partieDemarree = remember { mutableStateOf(false) }
 
-    // Étape 4 (Reda) : états du quiz
+    // etats du deroulement du quiz
     val indexQuestion = remember { mutableStateOf(0) }
     val score = remember { mutableStateOf(0) }
     val tempsRestant = remember { mutableStateOf(tempsPourDifficulte("Medium")) }
     val questionTerminee = remember { mutableStateOf(false) }
+
+    // Etats pour gerer la fenetre de correction et le passage au resultat final
+    //la boite de correction apres la reponse
+    val afficherCorrection = remember { mutableStateOf(false) }
+    //memoriser le titre correct/not quite
+    val titreCorrection = remember { mutableStateOf("") }
+    // stocker les ponts ganges (2 ou 0)
+    val pointsGagnes = remember { mutableStateOf(0) }
+    //passe à true quand le joueur clique sur See Results
+    val afficherResultat = remember { mutableStateOf(false) }
 
     val couleurFond = if (darkMode.value) Color(0xFF121815) else Color(0xFFF5F6F2)
     val couleurCarte = if (darkMode.value) Color(0xFF1E2924) else Color(0xFFE5ECE8)
@@ -120,7 +134,7 @@ fun GuessTheCountryApp() {
             )
         }
 
-        // Étape 3 (Doha) : écran de démarrage
+        // ecran de demarrage
         if (!partieDemarree.value) {
             Text(
                 text = "Choose a level and name the country from its flag. Each correct answer gives 2 points.",
@@ -221,7 +235,7 @@ fun GuessTheCountryApp() {
                 Text(text = "Start Quiz", fontSize = 16.sp)
             }
         } else {
-            // Étape 4 (Reda) : écran du quiz
+            // Ecran du quiz
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -274,22 +288,77 @@ fun GuessTheCountryApp() {
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Les 3 choix de pays (action provisoire vide pour l'Étape 5 de Zakariae)
+
             for (pays in choixPays[indexQuestion.value]) {
                 BoutonReponse(
                     texte = pays,
                     actif = !questionTerminee.value,
                     couleurFond = couleurBouton,
                     couleurTexte = couleurTexteBouton,
-                    action = {}
+                    action = {
+                        if (!questionTerminee.value) {
+                            questionTerminee.value = true
+                            // compare le pays cliqué avec la bonne réponse à l'indice courant.
+                            if (pays == bonnesReponses[indexQuestion.value]) {
+                                score.value += 2
+                                pointsGagnes.value = 2
+                                titreCorrection.value = "✅ Correct!"
+                            } else {
+                                pointsGagnes.value = 0
+                                titreCorrection.value = "❌ Not quite"
+                            }
+                            //ouvre la boîte de dialogue de correction
+                            afficherCorrection.value = true
+                        }
+                    }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
+            }
+            // Boite de correction apres chaque reponse "Next Question"/"See Results"
+            if (afficherCorrection.value) {
+                val estDerniereQuestion = indexQuestion.value == drapeaux.size - 1
+                AlertDialog(
+                    onDismissRequest = {},
+                    containerColor = couleurCarte,
+                    titleContentColor = couleurTexte,
+                    textContentColor = couleurTexteSecondaire,
+                    title = {
+                        Text(
+                            text = titreCorrection.value,
+                            fontWeight = FontWeight.Bold
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = "The answer is ${bonnesReponses[indexQuestion.value]} ${drapeaux[indexQuestion.value]}\nPoints earned: ${pointsGagnes.value}"
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                afficherCorrection.value = false
+                                if (estDerniereQuestion) {
+                                    afficherResultat.value = true
+                                } else {
+                                    indexQuestion.value += 1
+                                    tempsRestant.value = tempsPourDifficulte(difficulte.value)
+                                    questionTerminee.value = false
+                                }
+                            }
+                        ) {
+                            Text(
+                                text = if (estDerniereQuestion) "See Results" else "Next Question",
+                                color = couleurAccent
+                            )
+                        }
+                    }
+                )
             }
         }
     }
 }
 
-// Étape 3 (Doha) : composant réutilisable pour une option de difficulté
+// Composant pour une case de difficulte
 @Composable
 fun OptionDifficulte(
     texte: String,
@@ -315,7 +384,7 @@ fun OptionDifficulte(
     }
 }
 
-// [14] Étape 4 (Reda) : composant réutilisable pour un bouton de réponse
+// Composant pour un bouton de pays
 @Composable
 fun BoutonReponse(
     texte: String,
@@ -346,4 +415,8 @@ fun BoutonReponse(
 @Composable
 fun ApercuApplication() {
     GuessTheCountryApp()
+    val afficherCorrection = remember { mutableStateOf(false) }
+    val titreCorrection = remember { mutableStateOf("") }
+    val pointsGagnes = remember { mutableStateOf(0) }
+    val afficherResultat = remember { mutableStateOf(false) }
 }
