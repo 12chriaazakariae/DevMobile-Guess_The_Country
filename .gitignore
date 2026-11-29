@@ -81,11 +81,3 @@ lint/tmp/
 
 # Mac
 .DS_Store
-
-# Scripts avec tokens/secrets - NE JAMAIS COMMITTER
-*.bat
-*.sh
-push_safouan.bat
-git_pull.bat
-setup_and_push.bat
-fix_push.bat
