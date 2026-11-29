@@ -94,6 +94,7 @@ fun GuessTheCountryApp() {
     val pointsGagnes = remember { mutableStateOf(0) }
     //passe à true quand le joueur clique sur See Results
     val afficherResultat = remember { mutableStateOf(false) }
+    val compteurRelance = remember { mutableStateOf(0) }
 
     val couleurFond = if (darkMode.value) Color(0xFF121815) else Color(0xFFF5F6F2)
     val couleurCarte = if (darkMode.value) Color(0xFF1E2924) else Color(0xFFE5ECE8)
@@ -102,6 +103,17 @@ fun GuessTheCountryApp() {
     val couleurBouton = if (darkMode.value) Color(0xFFA8DFC1) else Color(0xFF2D6A4F)
     val couleurTexteBouton = if (darkMode.value) Color(0xFF12231B) else Color.White
     val couleurAccent = if (darkMode.value) Color(0xFFA8DFC1) else Color(0xFF2D6A4F)
+
+    // [7] Réinitialisation complète d'une partie
+    fun redemarrerPartie() {
+        indexQuestion.value = 0
+        score.value = 0
+        tempsRestant.value = tempsPourDifficulte(difficulte.value)
+        questionTerminee.value = false
+        afficherCorrection.value = false
+        afficherResultat.value = false
+        compteurRelance.value += 1
+    }
 
     Column(
         modifier = Modifier
@@ -218,10 +230,7 @@ fun GuessTheCountryApp() {
                     if (nomJoueur.value.trim().isEmpty()) {
                         messageErreur.value = "Enter your name."
                     } else {
-                        indexQuestion.value = 0
-                        score.value = 0
-                        tempsRestant.value = tempsPourDifficulte(difficulte.value)
-                        questionTerminee.value = false
+                        redemarrerPartie()
                         partieDemarree.value = true
                     }
                 },
@@ -314,6 +323,20 @@ fun GuessTheCountryApp() {
                 )
                 Spacer(modifier = Modifier.height(10.dp))
             }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                TextButton(onClick = { redemarrerPartie() }) {
+                    Text(
+                        text = "Restart Quiz",
+                        fontSize = 15.sp,
+                        color = couleurAccent
+                    )
+                }
+            }
+
             // Boite de correction apres chaque reponse "Next Question"/"See Results"
             if (afficherCorrection.value) {
                 val estDerniereQuestion = indexQuestion.value == drapeaux.size - 1
@@ -350,6 +373,50 @@ fun GuessTheCountryApp() {
                                 text = if (estDerniereQuestion) "See Results" else "Next Question",
                                 color = couleurAccent
                             )
+                        }
+                    }
+                )
+            }
+
+            // [12] Boîte de dialogue du résultat final
+            if (afficherResultat.value) {
+                AlertDialog(
+                    onDismissRequest = {},
+                    containerColor = couleurCarte,
+                    titleContentColor = couleurTexte,
+                    textContentColor = couleurTexteSecondaire,
+                    title = {
+                        Text(
+                            text = "🏆 Quiz Results",
+                            fontWeight = FontWeight.Bold
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = "${nomJoueur.value.trim()}, you scored ${score.value}/10!"
+                        )
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = {
+                                afficherCorrection.value = false
+                                afficherResultat.value = false
+                                partieDemarree.value = false
+                                nomJoueur.value = ""
+                                messageErreur.value = ""
+                                indexQuestion.value = 0
+                                score.value = 0
+                                questionTerminee.value = false
+                            }
+                        ) {
+                            Text(text = "New Profile", color = couleurTexteSecondaire)
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = { redemarrerPartie() }
+                        ) {
+                            Text(text = "Play Again", color = couleurAccent)
                         }
                     }
                 )
